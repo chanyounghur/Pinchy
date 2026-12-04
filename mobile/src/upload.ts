@@ -3,6 +3,7 @@
 // so it shows up before the change feed echoes it back.
 
 import * as Crypto from "expo-crypto";
+import { File } from "expo-file-system";
 import { AUTO_DOWNLOAD_BYTES, concatFiles, encodeMeta, type FileMeta, type Kind, type Meta } from "./protocol/meta";
 import type { SyncEngine } from "./sync";
 import { pngSize, writeFiles, writeImage } from "./blobs";
@@ -37,8 +38,25 @@ export function isLink(text: string): boolean {
 /// Null when the draft fits the relay's limits, else why not.
 export function tooLarge(draft: Draft, maxBlobMb: number): string | null {
   const size = draft.png?.length ?? draft.files?.reduce((n, f) => n + f.bytes.length, 0) ?? 0;
+  return uploadSizeError(size, maxBlobMb);
+}
+
+function uploadSizeError(size: number, maxBlobMb: number): string | null {
   if (size > maxBlobMb * MB) return `파일이 너무 커요. ${maxBlobMb}MB까지 업로드할 수 있어요.`;
   return null;
+}
+
+/// Check the combined size before loading the files into memory.
+export async function readFileDraft(sources: { uri: string; name?: string | null }[], maxBlobMb: number): Promise<Draft> {
+  const files = sources.map(({ uri, name }) => ({ file: new File(uri), name }));
+  const sizeError = uploadSizeError(files.reduce((size, { file }) => size + file.size, 0), maxBlobMb);
+  if (sizeError) throw new Error(sizeError);
+
+  const attachments: NonNullable<Draft["files"]> = [];
+  for (const { file, name } of files) {
+    attachments.push({ name: name || file.name, bytes: await file.bytes() });
+  }
+  return { kind: "files", files: attachments };
 }
 
 export async function upload(engine: SyncEngine, deviceName: string, draft: Draft): Promise<string> {

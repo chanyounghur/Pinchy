@@ -1,4 +1,4 @@
-// The add sheet: pick photos or files to upload, or send what is on the
+// The add sheet: pick from the album or files, or send what is on the
 // clipboard with one tap on its preview.
 
 import { useNavigation, useRouter, type NativeStackNavigationProp } from "expo-router";
@@ -8,13 +8,13 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "@/app-context";
 import { draftFromClipboard } from "@/clipboard";
-import { pickFiles, pickPhotos, setPendingDraft } from "@/pick";
+import { pickAlbum, pickFiles, setPendingDraft } from "@/pick";
 import { tooLarge, upload, type Draft } from "@/upload";
 import { DraftCard } from "@/ui/DraftCard";
 import { radius, useTheme } from "@/ui/theme";
 import { useToast } from "@/ui/Toast";
 
-type Busy = "photos" | "files" | "clipboard" | null;
+type Busy = "album" | "files" | "clipboard" | null;
 
 export default function Add() {
   const { session, engine, policy } = useApp();
@@ -26,6 +26,7 @@ export default function Add() {
   const [clip, setClip] = useState<Draft | null | undefined>(undefined);
   const [busy, setBusy] = useState<Busy>(null);
   const maxMb = policy?.max_blob_mb ?? 128;
+  const includeVideos = Platform.OS === "ios";
 
   // Reading the clipboard can take a while (iOS fetches an image from the app
   // that copied it, then it is decoded here), so wait until the sheet is up
@@ -57,15 +58,15 @@ export default function Add() {
 
   const limit = useMemo(() => (clip ? tooLarge(clip, maxMb) : null), [clip, maxMb]);
 
-  const pick = async (which: "photos" | "files") => {
+  const pick = async (which: "album" | "files") => {
     setBusy(which);
     try {
-      const draft = which === "photos" ? await pickPhotos() : await pickFiles();
+      const draft = which === "album" ? await pickAlbum(includeVideos, maxMb) : await pickFiles(maxMb);
       if (!draft) return;
       setPendingDraft(draft);
       router.replace("/upload?source=picked");
     } catch (e) {
-      toast(e instanceof Error ? e.message : "고른 사진이나 파일을 읽지 못했어요. 다시 골라주세요");
+      toast(e instanceof Error ? e.message : "고른 항목을 읽지 못했어요. 다시 골라주세요.");
     } finally {
       setBusy(null);
     }
@@ -93,11 +94,11 @@ export default function Add() {
       <View style={[styles.group, { backgroundColor: t.card }]}>
         <Row
           glyph="◫"
-          title="사진 업로드"
-          hint="앨범에서 고르기 · 여러 장도 돼요"
-          busy={busy === "photos"}
+          title={includeVideos ? "사진·동영상 업로드" : "사진 업로드"}
+          hint={includeVideos ? "앨범에서 고르기 · 여러 개도 돼요" : "앨범에서 고르기 · 여러 장도 돼요"}
+          busy={busy === "album"}
           disabled={disabled}
-          onPress={() => void pick("photos")}
+          onPress={() => void pick("album")}
         />
         <View style={[styles.separator, { backgroundColor: t.separator }]} />
         <Row

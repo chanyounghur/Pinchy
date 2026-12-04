@@ -2,7 +2,7 @@
   "expo": {
     "name": "Pinchy",
     "slug": "pinchy",
-    "version": "1.3.1",
+    "version": "1.3.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "pinchy",
@@ -40,7 +40,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "앨범에서 고른 사진을 히스토리에 올릴 때만 사진을 써요.",
+          "photosPermission": "앨범에서 고른 사진과 동영상을 히스토리에 올릴 때만 써요.",
           "cameraPermission": false,
           "microphonePermission": false
         }
@@ -48,7 +48,7 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "앨범에서 고른 사진을 히스토리에 올릴 때만 사진을 써요.",
+          "photosPermission": "앨범에서 고른 사진과 동영상을 히스토리에 올릴 때만 써요.",
           "savePhotosPermission": "히스토리의 사진을 앨범에 저장할 때만 써요.",
           "isAccessMediaLocationEnabled": false,
           "granularPermissions": ["photo"]
@@ -73,6 +73,7 @@
             "NSExtensionActivationSupportsText": true,
             "NSExtensionActivationSupportsWebURLWithMaxCount": 1,
             "NSExtensionActivationSupportsImageWithMaxCount": 1,
+            "NSExtensionActivationSupportsMovieWithMaxCount": 1,
             "NSExtensionActivationSupportsFileWithMaxCount": 10
           },
           "androidIntentFilters": [
@@ -87,7 +88,7 @@
         }
       ]
     ],
-    "runtimeVersion": "4",
+    "runtimeVersion": "5",
     "updates": {
       "url": "https://pinchy.invalid/updates/manifest",
       "enabled": true,

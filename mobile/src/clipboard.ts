@@ -13,7 +13,7 @@ import type { Item } from "./store/db";
 import type { SyncEngine } from "./sync";
 import { fileFor, imageFile } from "./blobs";
 import { isPhotoBundle } from "./ui/format";
-import { isLink, type Draft } from "./upload";
+import { isLink, readFileDraft, type Draft } from "./upload";
 
 /// Puts an item on the phone's clipboard. Files cannot go on a clipboard, so
 /// they open the share sheet instead. Returns what happened for the toast.
@@ -63,18 +63,15 @@ export async function draftFromClipboard(): Promise<Draft | null> {
 }
 
 /// What another app shared with us, as a draft.
-export async function draftFromShare(intent: ShareIntent): Promise<Draft | null> {
+export async function draftFromShare(intent: ShareIntent, maxBlobMb: number): Promise<Draft | null> {
   const files = intent.files ?? [];
-  if (files.length === 1 && files[0]!.mimeType.startsWith("image/")) {
+  if (files.length === 1 && files[0]!.mimeType?.startsWith("image/")) {
     const f = files[0]!;
     return { kind: "image", png: await toPng(f.path, f.mimeType), preview: new File(f.path).uri, app: appOf(intent) };
   }
   if (files.length > 0) {
-    const out: { name: string; bytes: Uint8Array }[] = [];
-    for (const f of files) {
-      out.push({ name: f.fileName || new File(f.path).name, bytes: await new File(f.path).bytes() });
-    }
-    return { kind: "files", files: out, app: appOf(intent) };
+    const draft = await readFileDraft(files.map((file) => ({ uri: file.path, name: file.fileName })), maxBlobMb);
+    return { ...draft, app: appOf(intent) };
   }
   const text = intent.webUrl?.trim() || intent.text?.trim();
   if (text) return { kind: isLink(text) ? "link" : "text", text, app: appOf(intent) };

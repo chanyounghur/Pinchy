@@ -29,12 +29,13 @@ export default function Upload() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const fromShare = source === "share";
+  const maxMb = policy?.max_blob_mb ?? 128;
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const d = fromShare ? (share.hasShareIntent ? await draftFromShare(share.shareIntent) : null) : takePendingDraft();
+        const d = fromShare ? (share.hasShareIntent ? await draftFromShare(share.shareIntent, maxMb) : null) : takePendingDraft();
         if (!cancelled) setDraft(d);
       } catch (e) {
         if (!cancelled) {
@@ -50,7 +51,7 @@ export default function Upload() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fromShare]);
 
-  const limit = useMemo(() => (draft ? tooLarge(draft, policy?.max_blob_mb ?? 128) : null), [draft, policy]);
+  const limit = useMemo(() => (draft ? tooLarge(draft, maxMb) : null), [draft, maxMb]);
 
   const close = () => {
     if (fromShare) share.resetShareIntent();
