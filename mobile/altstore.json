@@ -18,6 +18,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.3.2",
+          "buildVersion": "10302",
+          "date": "2026-12-04T23:10:38Z",
+          "localizedDescription": "Pinchy 1.3.2. 변경 내용: https://github.com/chanyounghur/Pinchy/releases/tag/mobile-v1.3.2",
+          "downloadURL": "https://github.com/chanyounghur/Pinchy/releases/download/mobile-v1.3.2/Pinchy-1.3.2.ipa",
+          "size": 15753004,
+          "minOSVersion": "16.4"
+        },
+        {
           "version": "1.3.1",
           "buildVersion": "10301",
           "date": "2026-11-18T23:31:49Z",
@@ -97,15 +106,6 @@
           "downloadURL": "https://github.com/chanyounghur/Pinchy/releases/download/mobile-v1.0.3/Pinchy-1.0.3.ipa",
           "size": 14793456,
           "minOSVersion": "16.4"
-        },
-        {
-          "version": "1.0.2",
-          "buildVersion": "10002",
-          "date": "2026-10-26T19:26:04Z",
-          "localizedDescription": "Pinchy 1.0.2. 변경 내용: https://github.com/chanyounghur/Pinchy/releases/tag/mobile-v1.0.2",
-          "downloadURL": "https://github.com/chanyounghur/Pinchy/releases/download/mobile-v1.0.2/Pinchy-1.0.2.ipa",
-          "size": 14792947,
-          "minOSVersion": "16.4"
         }
       ],
       "appPermissions": {
@@ -114,7 +114,7 @@
         ],
         "privacy": {
           "NSCameraUsageDescription": "데스크톱 Pinchy의 QR을 찍어 연결할 때만 카메라를 써요.",
-          "NSPhotoLibraryUsageDescription": "앨범에서 고른 사진을 히스토리에 올릴 때만 사진을 써요.",
+          "NSPhotoLibraryUsageDescription": "앨범에서 고른 사진과 동영상을 히스토리에 올릴 때만 써요.",
           "NSPhotoLibraryAddUsageDescription": "히스토리의 사진을 앨범에 저장할 때만 써요."
         }
       }
